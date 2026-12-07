@@ -22,10 +22,12 @@ export class Categorias {
     defaultValue: [],
   });
 
+  constructor() {
+    this.dialogos.aoAlterar(() => this.categorias.reload());
+  }
+
   abrirFormulario(categoria: Categoria | null = null): void {
-    this.dialogos
-      .abrirFormulario(CategoriaForm, categoria)
-      .subscribe(() => this.categorias.reload());
+    this.dialogos.abrirFormulario(CategoriaForm, categoria).subscribe();
   }
 
   excluir(categoria: Categoria): void {
@@ -38,6 +40,6 @@ export class Categorias {
         },
         () => this.categoriaService.excluir(categoria.id),
       )
-      .subscribe(() => this.categorias.reload());
+      .subscribe();
   }
 }

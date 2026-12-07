@@ -120,12 +120,15 @@ public class TransacaoService {
         Conta origem = contaService.buscar(request.contaOrigemId());
         Conta destino = contaService.buscar(request.contaDestinoId());
         UUID transferenciaId = UUID.randomUUID();
-        boolean semDescricao = request.descricao() == null || request.descricao().isBlank();
 
         lancarTransferencia(origem, TipoTransacao.SAIDA, request, transferenciaId,
-                semDescricao ? "Transferência para " + destino.nome : request.descricao().trim());
+                descricaoOu(request.descricao(), "Transferência para " + destino.nome));
         lancarTransferencia(destino, TipoTransacao.ENTRADA, request, transferenciaId,
-                semDescricao ? "Transferência de " + origem.nome : request.descricao().trim());
+                descricaoOu(request.descricao(), "Transferência de " + origem.nome));
+    }
+
+    private static String descricaoOu(String descricao, String padrao) {
+        return descricao == null || descricao.isBlank() ? padrao : descricao.trim();
     }
 
     // Limita o tamanho da consulta: ninguém carrega anos de lançamentos de uma vez.
@@ -149,7 +152,7 @@ public class TransacaoService {
         transacao.categoria = categoriaService.buscar(request.categoriaId());
         transacao.tipo = request.tipo();
         transacao.valor = request.valor();
-        transacao.descricao = request.descricao().trim();
+        transacao.descricao = descricaoOu(request.descricao(), transacao.categoria.nome);
         transacao.data = request.data();
     }
 

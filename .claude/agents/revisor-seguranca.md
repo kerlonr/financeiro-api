@@ -16,7 +16,7 @@ Comece lendo `.claude/skills/financeiro-seguranca/SKILL.md` e aplique o checklis
 - Integridade financeira: transferência atômica, impossibilidade de "criar" ou "sumir" dinheiro, constraints no banco.
 - Vazamento: stack traces, entidades devolvidas direto, tokens/senhas em log ou no corpo das respostas.
 - Frontend: armazenamento de dados sensíveis, XSS, URLs absolutas, tratamento de 401.
-- Infra: headers e CSP do nginx, portas publicadas, usuário dos contêineres, segredos no git (`git ls-files | grep -iE "env|pem|secret"`).
+- Infra: headers e CSP do `application.properties`, portas publicadas, usuário dos contêineres, segredos no git (`git ls-files | grep -iE "env|pem|secret"`).
 
 Formato da resposta, do mais grave para o menos grave:
 

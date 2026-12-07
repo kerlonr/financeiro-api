@@ -5,6 +5,11 @@ interface ErroResponse {
   campos?: Record<string, string>;
 }
 
+/** Mensagens por campo enviadas pela API (vazio quando o erro não é de validação). */
+export function errosPorCampo(erro: unknown): Record<string, string> {
+  return (erro instanceof HttpErrorResponse && (erro.error as ErroResponse | null)?.campos) || {};
+}
+
 /** Texto amigável a partir de um erro da API (formato ErroResponse do backend). */
 export function mensagemDeErro(erro: unknown): string {
   if (!(erro instanceof HttpErrorResponse)) {
@@ -18,6 +23,7 @@ export function mensagemDeErro(erro: unknown): string {
   }
 
   const corpo = erro.error as ErroResponse | null;
-  const primeiroCampo = corpo?.campos ? Object.values(corpo.campos)[0] : undefined;
-  return primeiroCampo ?? corpo?.mensagem ?? 'Algo deu errado. Tente novamente.';
+  return (
+    Object.values(errosPorCampo(erro))[0] ?? corpo?.mensagem ?? 'Algo deu errado. Tente novamente.'
+  );
 }

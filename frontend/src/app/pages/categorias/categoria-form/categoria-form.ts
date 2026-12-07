@@ -4,7 +4,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { AvisoErro } from '../../../common/aviso-erro/aviso-erro';
 import { EnvioFormulario } from '../../../common/envio-formulario';
+import { preenchido } from '../../../common/validadores';
 import { Categoria } from '../model/categoria.model';
 import { CategoriaService } from '../services/categoria.service';
 
@@ -17,6 +19,7 @@ import { CategoriaService } from '../services/categoria.service';
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
+    AvisoErro,
   ],
   templateUrl: './categoria-form.html',
 })
@@ -27,7 +30,7 @@ export class CategoriaForm {
   protected readonly categoria = inject<Categoria | null>(MAT_DIALOG_DATA);
   protected readonly envio = new EnvioFormulario();
   protected readonly form = inject(NonNullableFormBuilder).group({
-    nome: [this.categoria?.nome ?? '', [Validators.required, Validators.maxLength(60)]],
+    nome: [this.categoria?.nome ?? '', [Validators.required, preenchido, Validators.maxLength(60)]],
   });
 
   salvar(): void {

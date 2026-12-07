@@ -29,6 +29,20 @@
   margin-bottom: 8px;
 }
 
+.nota-resumo {
+  font-size: 12px;
+}
+
+/* Transferência não é editável: só as outras linhas viram clicáveis. */
+app-linha-transacao.editavel {
+  cursor: pointer;
+}
+
+app-linha-transacao.editavel:focus-visible {
+  outline: 2px solid var(--cor-acento);
+  outline-offset: -2px;
+}
+
 .resumo div {
   display: flex;
   flex-direction: column;
@@ -74,5 +88,20 @@
 
   .resumo div {
     padding: 12px;
+  }
+}
+
+@media (max-width: 479px) {
+  .resumo {
+    grid-template-columns: 1fr;
+  }
+
+  .resumo div {
+    border-left: 0;
+    border-top: 1px solid var(--cor-borda);
+  }
+
+  .resumo div:first-child {
+    border-top: 0;
   }
 }

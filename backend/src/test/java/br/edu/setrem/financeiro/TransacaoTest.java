@@ -5,11 +5,13 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static br.edu.setrem.financeiro.Api.como;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.notNullValue;
 
 @QuarkusTest
 class TransacaoTest {
@@ -23,7 +25,57 @@ class TransacaoTest {
         como(usuario).body(Api.transacao(conta, categoria, "ENTRADA", "50.25")).post("/api/transacoes");
         como(usuario).body(Api.transacao(conta, categoria, "SAIDA", "30.10")).post("/api/transacoes");
 
-        como(usuario).get("/api/contas").then().body("[0].saldo", equalTo(120.15f));
+        como(usuario).get("/api/contas").then().body("find { it.nome == 'Corrente' }.saldo", equalTo(120.15f));
+    }
+
+    @Test
+    void descricaoEmBrancoViraONomeDaCategoria() {
+        Map<String, String> usuario = Api.novoUsuario();
+        long conta = Api.criarConta(usuario, "Corrente", "0");
+        long categoria = Api.criarCategoria(usuario, "Geral");
+        Map<String, Object> semDescricao = new HashMap<>(Api.transacao(conta, categoria, "SAIDA", "10.00"));
+        semDescricao.remove("descricao");
+
+        como(usuario).body(semDescricao).post("/api/transacoes").then().statusCode(201);
+        long id = como(usuario).get(Api.TRANSACOES_2026).then()
+                .body("[0].descricao", equalTo("Geral"))
+                .extract().jsonPath().getLong("[0].id");
+
+        semDescricao.put("descricao", "  Padaria  ");
+        como(usuario).body(semDescricao).put("/api/transacoes/" + id).then().statusCode(204);
+        como(usuario).get(Api.TRANSACOES_2026).then().body("[0].descricao", equalTo("Padaria"));
+
+        semDescricao.put("descricao", "   ");
+        como(usuario).body(semDescricao).put("/api/transacoes/" + id).then().statusCode(204);
+        como(usuario).get(Api.TRANSACOES_2026).then().body("[0].descricao", equalTo("Geral"));
+    }
+
+    @Test
+    void datasForaDoIntervaloSaoRecusadas() {
+        Map<String, String> usuario = Api.novoUsuario();
+        long origem = Api.criarConta(usuario, "Corrente", "0");
+        long destino = Api.criarConta(usuario, "Poupança", "0");
+        long categoria = Api.criarCategoria(usuario, "Geral");
+        Map<String, Object> transacao = new HashMap<>(Api.transacao(origem, categoria, "SAIDA", "1.00"));
+
+        for (String data : List.of("2000-01-01", "2100-12-31")) {
+            transacao.put("data", data);
+            como(usuario).body(transacao).post("/api/transacoes").then().statusCode(201);
+        }
+        for (String data : List.of("1999-12-31", "2101-01-01")) {
+            transacao.put("data", data);
+            como(usuario).body(transacao).post("/api/transacoes").then().statusCode(400)
+                    .body("campos.data", notNullValue());
+            como(usuario).body(Map.of("contaOrigemId", origem, "contaDestinoId", destino,
+                            "valor", "1.00", "data", data))
+                    .post("/api/transacoes/transferencia").then().statusCode(400)
+                    .body("campos.data", notNullValue());
+        }
+
+        como(usuario).get("/api/transacoes?inicio=1999-12-31&fim=2000-01-31").then().statusCode(400)
+                .body("campos.inicio", notNullValue());
+        como(usuario).get("/api/transacoes?inicio=2100-12-01&fim=2101-01-01").then().statusCode(400)
+                .body("campos.fim", notNullValue());
     }
 
     @Test
@@ -73,9 +125,9 @@ class TransacaoTest {
     void filtraPorContaECategoria() {
         Map<String, String> usuario = Api.novoUsuario();
         long corrente = Api.criarConta(usuario, "Corrente", "0");
-        long carteira = Api.criarConta(usuario, "Carteira", "0");
-        long mercado = Api.criarCategoria(usuario, "Mercado");
-        long lazer = Api.criarCategoria(usuario, "Lazer");
+        long carteira = Api.criarConta(usuario, "Cofre", "0");
+        long mercado = Api.criarCategoria(usuario, "Feira");
+        long lazer = Api.criarCategoria(usuario, "Cinema");
 
         como(usuario).body(Api.transacao(corrente, mercado, "SAIDA", "10.00")).post("/api/transacoes");
         como(usuario).body(Api.transacao(corrente, lazer, "SAIDA", "20.00")).post("/api/transacoes");
@@ -150,7 +202,7 @@ class TransacaoTest {
                 .body("saldoTotal", equalTo(175.0f))
                 .body("entradasDoMes", equalTo(40.0f))
                 .body("saidasDoMes", equalTo(15.0f))
-                .body("contas", hasSize(2))
+                .body("contas", hasSize(3)) // as duas criadas aqui e a Carteira do cadastro
                 .body("ultimasTransacoes", hasSize(4));
     }
 }

@@ -1,5 +1,6 @@
 package br.edu.setrem.financeiro.transacao;
 
+import br.edu.setrem.financeiro.common.DataNoIntervalo;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
@@ -21,6 +22,7 @@ public record TransferenciaRequest(
         BigDecimal valor,
 
         @NotNull(message = "Informe a data.")
+        @DataNoIntervalo
         LocalDate data,
 
         /** Opcional. Sem descrição, cada lado recebe "Transferência para/de <conta>". */

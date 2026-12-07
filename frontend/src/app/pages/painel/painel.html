@@ -4,16 +4,10 @@
       <h1>Olá, {{ primeiroNome() }}</h1>
       <p class="data-hoje">{{ hoje | date: "EEEE, d 'de' MMMM" }}</p>
     </div>
-    <div class="acoes">
-      <button mat-stroked-button (click)="transferir()">
-        <mat-icon>sync_alt</mat-icon>
-        Transferir
-      </button>
-      <button mat-flat-button (click)="novaTransacao()">
-        <mat-icon>add</mat-icon>
-        Nova transação
-      </button>
-    </div>
+    <button mat-stroked-button (click)="transferir()">
+      <mat-icon>sync_alt</mat-icon>
+      Transferir
+    </button>
   </header>
 
   @if (painel.error()) {
@@ -59,7 +53,7 @@
     } @else {
       <div class="cartao vazio">
         <p>Cadastre sua primeira conta para começar.</p>
-        <a mat-stroked-button routerLink="/contas">Ir para contas</a>
+        <button mat-flat-button (click)="novaConta()">Nova conta</button>
       </div>
     }
 
@@ -71,8 +65,13 @@
       @for (transacao of resumo.ultimasTransacoes; track transacao.id) {
         <app-linha-transacao [transacao]="transacao" />
       } @empty {
-        <div class="vazio">Nenhuma transação lançada ainda.</div>
+        <div class="vazio">
+          <p>Nenhuma transação ainda. Lance sua primeira entrada ou saída.</p>
+          <button mat-flat-button (click)="novaTransacao()">Nova transação</button>
+        </div>
       }
     </div>
+  } @else {
+    <div class="carregando" role="status">Carregando o resumo…</div>
   }
 </section>

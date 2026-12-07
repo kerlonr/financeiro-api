@@ -4,7 +4,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { AvisoErro } from '../../../common/aviso-erro/aviso-erro';
 import { EnvioFormulario } from '../../../common/envio-formulario';
+import { formatarValor, lerValor, preenchido, valorEmReais } from '../../../common/validadores';
 import { Conta } from '../model/conta.model';
 import { ContaService } from '../services/conta.service';
 
@@ -17,6 +19,7 @@ import { ContaService } from '../services/conta.service';
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
+    AvisoErro,
   ],
   templateUrl: './conta-form.html',
 })
@@ -27,12 +30,19 @@ export class ContaForm {
   protected readonly conta = inject<Conta | null>(MAT_DIALOG_DATA);
   protected readonly envio = new EnvioFormulario();
   protected readonly form = inject(NonNullableFormBuilder).group({
-    nome: [this.conta?.nome ?? '', [Validators.required, Validators.maxLength(60)]],
-    saldoInicial: [this.conta?.saldoInicial ?? 0, Validators.required],
+    nome: [this.conta?.nome ?? '', [Validators.required, preenchido, Validators.maxLength(60)]],
+    saldoInicial: [
+      formatarValor(this.conta?.saldoInicial ?? 0),
+      [Validators.required, valorEmReais],
+    ],
   });
 
   salvar(): void {
-    const dados = { ...this.form.getRawValue(), nome: this.form.controls.nome.value.trim() };
+    const valores = this.form.getRawValue();
+    const dados = {
+      nome: valores.nome.trim(),
+      saldoInicial: lerValor(valores.saldoInicial) ?? 0,
+    };
     const requisicao = () =>
       this.conta
         ? this.contaService.atualizar(this.conta.id, dados)

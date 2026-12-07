@@ -2,67 +2,103 @@
 
 <form [formGroup]="form" (ngSubmit)="salvar()">
   <mat-dialog-content class="formulario">
-    @if (envio.erro()) {
-      <div class="erro-formulario" role="alert">{{ envio.erro() }}</div>
-    }
+    <app-aviso-erro [mensagem]="envio.erro()" />
 
-    <mat-button-toggle-group formControlName="tipo" class="seletor-tipo" aria-label="Tipo">
-      <mat-button-toggle value="SAIDA">Saída</mat-button-toggle>
-      <mat-button-toggle value="ENTRADA">Entrada</mat-button-toggle>
-    </mat-button-toggle-group>
+    <div class="colunas">
+      <div class="coluna">
+        <mat-button-toggle-group formControlName="tipo" class="seletor-tipo" aria-label="Tipo">
+          <mat-button-toggle value="SAIDA">Saída</mat-button-toggle>
+          <mat-button-toggle value="ENTRADA">Entrada</mat-button-toggle>
+        </mat-button-toggle-group>
 
-    <div class="formulario-linha">
-      <mat-form-field>
-        <mat-label>Valor (R$)</mat-label>
-        <input matInput type="number" step="0.01" min="0.01" formControlName="valor" />
-        <mat-error>Informe um valor maior que zero.</mat-error>
-      </mat-form-field>
+        <mat-form-field
+          class="valor-destaque"
+          floatLabel="always"
+          [class.de-entrada]="form.controls.tipo.value === 'ENTRADA'"
+        >
+          <mat-label>Valor</mat-label>
+          <span matTextPrefix>R$&nbsp;</span>
+          <input
+            matInput
+            formControlName="valor"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="0,00"
+            cdkFocusInitial
+          />
+          <mat-error>{{
+            envio.erroDo(
+              form.controls.valor,
+              'Informe um valor maior que zero, com até duas casas. Ex.: 12,50'
+            )
+          }}</mat-error>
+        </mat-form-field>
 
-      <mat-form-field>
-        <mat-label>Data</mat-label>
-        <input
-          matInput
-          [matDatepicker]="calendario"
-          formControlName="data"
-          readonly
-          (click)="calendario.open()"
+        <app-escolha-chips
+          rotulo="Categoria"
+          [opcoes]="categorias.hasValue() ? categorias.value() : []"
+          [campo]="form.controls.categoriaId"
+          [carregando]="categorias.isLoading()"
+          [erro]="erroDaEscolha(form.controls.categoriaId, categorias, 'Escolha a categoria.')"
+          (nova)="novaCategoria()"
         />
-        <mat-datepicker-toggle matIconSuffix [for]="calendario" />
-        <mat-datepicker #calendario />
-      </mat-form-field>
-    </div>
+      </div>
 
-    <mat-form-field>
-      <mat-label>Descrição</mat-label>
-      <input matInput formControlName="descricao" maxlength="120" placeholder="Ex.: Supermercado" />
-      <mat-error>Informe uma descrição.</mat-error>
-    </mat-form-field>
+      <div class="coluna">
+        <app-escolha-chips
+          rotulo="Conta"
+          [opcoes]="contas.hasValue() ? contas.value() : []"
+          [campo]="form.controls.contaId"
+          [carregando]="contas.isLoading()"
+          [erro]="erroDaEscolha(form.controls.contaId, contas, 'Escolha a conta.')"
+          (nova)="novaConta()"
+        />
 
-    <div class="formulario-linha">
-      <mat-form-field>
-        <mat-label>Conta</mat-label>
-        <mat-select formControlName="contaId">
-          @for (conta of contas(); track conta.id) {
-            <mat-option [value]="conta.id">{{ conta.nome }}</mat-option>
+        <div class="data">
+          <mat-form-field>
+            <mat-label>Data</mat-label>
+            <input
+              matInput
+              [matDatepicker]="calendario"
+              [min]="dataMinima"
+              [max]="dataMaxima"
+              formControlName="data"
+              placeholder="dd/mm/aaaa"
+            />
+            <mat-datepicker-toggle matIconSuffix [for]="calendario" />
+            <mat-datepicker #calendario />
+            <mat-error>{{
+              envio.erroDo(form.controls.data, 'Data inválida. Use dd/mm/aaaa, entre 2000 e 2100.')
+            }}</mat-error>
+          </mat-form-field>
+          @for (atalho of atalhos; track atalho.rotulo) {
+            <button
+              mat-stroked-button
+              type="button"
+              [attr.aria-pressed]="ehDataEscolhida(atalho.data)"
+              (click)="usarData(atalho.data)"
+            >
+              {{ atalho.rotulo }}
+            </button>
           }
-        </mat-select>
-        <mat-error>Escolha a conta.</mat-error>
-      </mat-form-field>
+        </div>
 
-      <mat-form-field>
-        <mat-label>Categoria</mat-label>
-        <mat-select formControlName="categoriaId">
-          @for (categoria of categorias(); track categoria.id) {
-            <mat-option [value]="categoria.id">{{ categoria.nome }}</mat-option>
-          }
-        </mat-select>
-        <mat-error>Escolha a categoria.</mat-error>
-      </mat-form-field>
+        <mat-form-field>
+          <mat-label>Descrição (opcional)</mat-label>
+          <input matInput formControlName="descricao" maxlength="120" />
+          <mat-hint>Em branco, usamos o nome da categoria.</mat-hint>
+          <mat-error>{{
+            envio.erroDo(form.controls.descricao, 'Use no máximo 120 caracteres.')
+          }}</mat-error>
+        </mat-form-field>
+      </div>
     </div>
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">
     <button mat-button type="button" mat-dialog-close>Cancelar</button>
-    <button mat-flat-button type="submit" [disabled]="envio.enviando()">Salvar</button>
+    <button mat-flat-button type="submit" [disabled]="envio.enviando()">
+      {{ envio.enviando() ? 'Salvando…' : 'Salvar' }}
+    </button>
   </mat-dialog-actions>
 </form>

@@ -4,44 +4,48 @@
       <h1>Transações</h1>
       <p>Entradas, saídas e transferências do período.</p>
     </div>
-    <div class="acoes">
-      <button mat-stroked-button (click)="transferir()">
-        <mat-icon>sync_alt</mat-icon>
-        Transferir
-      </button>
-      <button mat-flat-button (click)="novaTransacao()">
-        <mat-icon>add</mat-icon>
-        Nova transação
-      </button>
-    </div>
+    <button mat-stroked-button (click)="transferir()">
+      <mat-icon>sync_alt</mat-icon>
+      Transferir
+    </button>
   </header>
 
   <div class="filtros">
     <div class="seletor-mes">
-      <button mat-icon-button aria-label="Mês anterior" (click)="mudarMes(-1)">
+      <button
+        mat-icon-button
+        aria-label="Mês anterior"
+        [disabled]="noPrimeiroMes()"
+        (click)="mudarMes(-1)"
+      >
         <mat-icon>chevron_left</mat-icon>
       </button>
       <span>{{ mes() | date: 'MMMM yyyy' }}</span>
-      <button mat-icon-button aria-label="Próximo mês" (click)="mudarMes(1)">
+      <button
+        mat-icon-button
+        aria-label="Próximo mês"
+        [disabled]="noUltimoMes()"
+        (click)="mudarMes(1)"
+      >
         <mat-icon>chevron_right</mat-icon>
       </button>
     </div>
 
-    <mat-form-field subscriptSizing="dynamic">
+    <mat-form-field>
       <mat-label>Conta</mat-label>
       <mat-select [value]="contaId()" (selectionChange)="contaId.set($event.value)">
         <mat-option [value]="null">Todas</mat-option>
-        @for (conta of contas(); track conta.id) {
+        @for (conta of contas.hasValue() ? contas.value() : []; track conta.id) {
           <mat-option [value]="conta.id">{{ conta.nome }}</mat-option>
         }
       </mat-select>
     </mat-form-field>
 
-    <mat-form-field subscriptSizing="dynamic">
+    <mat-form-field>
       <mat-label>Categoria</mat-label>
       <mat-select [value]="categoriaId()" (selectionChange)="categoriaId.set($event.value)">
         <mat-option [value]="null">Todas</mat-option>
-        @for (categoria of categorias(); track categoria.id) {
+        @for (categoria of categorias.hasValue() ? categorias.value() : []; track categoria.id) {
           <mat-option [value]="categoria.id">{{ categoria.nome }}</mat-option>
         }
       </mat-select>
@@ -64,12 +68,20 @@
       </strong>
     </div>
   </div>
+  <p class="rotulo nota-resumo">Transferências entre suas contas não entram aqui.</p>
 
   @for (grupo of dias(); track grupo.dia.getTime()) {
     <h2 class="dia">{{ grupo.dia | date: "EEEE, d 'de' MMMM" }}</h2>
     <div class="cartao">
       @for (transacao of grupo.transacoes; track transacao.id) {
-        <app-linha-transacao [transacao]="transacao">
+        <app-linha-transacao
+          [transacao]="transacao"
+          [class.editavel]="!transacao.transferenciaId"
+          [attr.tabindex]="transacao.transferenciaId ? null : 0"
+          [attr.role]="transacao.transferenciaId ? null : 'button'"
+          (click)="editarPelaLinha(transacao, $event)"
+          (keydown.enter)="editarPelaLinha(transacao, $event)"
+        >
           <button mat-icon-button [matMenuTriggerFor]="acoes" aria-label="Ações da transação">
             <mat-icon>more_vert</mat-icon>
           </button>
@@ -89,10 +101,13 @@
   } @empty {
     @if (transacoes.error()) {
       <div class="cartao vazio">Não foi possível carregar as transações. Tente novamente.</div>
-    } @else if (!transacoes.isLoading()) {
+    } @else if (transacoes.isLoading()) {
+      <div class="carregando" role="status">Carregando transações…</div>
+    } @else {
       <div class="cartao vazio">
         <mat-icon>receipt_long</mat-icon>
-        <p>Nenhuma transação neste período.</p>
+        <p>Nada neste período. Lance uma transação ou troque o mês e os filtros.</p>
+        <button mat-flat-button (click)="novaTransacao()">Nova transação</button>
       </div>
     }
   }

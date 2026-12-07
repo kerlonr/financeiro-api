@@ -11,7 +11,7 @@ description: Modelo de segurança do Lastro (JWT em cookie httpOnly, refresh tok
 |---|---|---|
 | Senha | bcrypt custo 12; 8–72 caracteres | `AuthService` |
 | E-mail inexistente | verifica contra um hash fictício: mesma mensagem e mesmo tempo da senha errada | `AuthService.HASH_FICTICIO` |
-| Força bruta | 5 erros → bloqueio de 15 min (gravado mesmo com o 401: `dontRollbackOn`). A linha do usuário é travada (`PESSIMISTIC_WRITE`) para logins simultâneos não "perderem" tentativas. nginx: 20 req/min por IP em `/api/auth/` | `Usuario.porEmail`, `Usuario.registrarFalha`, `nginx.conf` |
+| Força bruta | 5 erros → bloqueio de 15 min (gravado mesmo com o 401: `dontRollbackOn`). A linha do usuário é travada (`PESSIMISTIC_WRITE`) para logins simultâneos não "perderem" tentativas. Limite por IP: regra de rate limit da Cloudflare em `/api/auth/` | `Usuario.porEmail`, `Usuario.registrarFalha` |
 | Access token | JWT RS256, 15 min, só `sub` (id). Cookie `access_token`, `Path=/api` | `SessaoService.emitir` |
 | Refresh token | 32 bytes aleatórios, 8 h. Cookie `refresh_token`, `Path=/api/auth`. Banco guarda só SHA-256 | `Sessao`, `SessaoService` |
 | Rotação | cada `/refresh` revoga o token usado e emite outro na mesma "família". A revogação é um `UPDATE ... WHERE revogada_em IS NULL`: duas chamadas simultâneas não conseguem usar o mesmo token | `Sessao.revogar`, `SessaoService.renovar` |
@@ -35,7 +35,7 @@ compartilham **uma** renovação (`renovarSessao` + `shareReplay`), senão a seg
 ## Entrada de dados
 
 - DTOs `record` (sem mass assignment: o cliente não consegue setar `id`, `usuarioId`, `transferenciaId`).
-- Bean Validation com limites de tamanho; corpo máximo de 64 KB (Quarkus e nginx).
+- Bean Validation com limites de tamanho; corpo máximo de 64 KB (Quarkus).
 - Consultas sempre parametrizadas (Panache/JPQL com `:parametro`), nunca concatenando valor do usuário.
 - Banco reforça: `CHECK (valor > 0)`, `CHECK tipo`, `UNIQUE (usuario_id, nome)` e chaves estrangeiras
   **compostas** `(conta_id, usuario_id)` / `(categoria_id, usuario_id)`: mesmo com um bug no Java, o banco recusa
@@ -45,12 +45,11 @@ compartilham **uma** renovação (`renovarSessao` + `shareReplay`), senão a seg
 
 ## Navegador e infraestrutura
 
-- nginx: CSP `default-src 'self'` (sem CDN, fontes empacotadas), `frame-ancestors 'none'`, HSTS,
+- `application.properties`: CSP `default-src 'self'` (sem CDN, fontes empacotadas), `frame-ancestors 'none'`, HSTS,
   `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, `server_tokens off`.
 - Build Angular com `inlineCritical: false` (o CSS crítico inline usa `onload=`, que a CSP bloquearia).
-- Docker: só o nginx publicado, em `127.0.0.1`; API e banco na rede interna; usuário não-root;
+- Docker: só a aplicação é publicada, em `127.0.0.1`; o banco fica na rede interna; usuário não-root;
   `read_only`, `cap_drop: ALL`, `no-new-privileges`. Senha do banco no `.env` (fora do git).
-- IP real do cliente vem de `CF-Connecting-IP`, aceito apenas da rede local/Docker.
 
 ## Limitações conhecidas (documentar na apresentação)
 

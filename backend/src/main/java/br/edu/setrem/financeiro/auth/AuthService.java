@@ -2,7 +2,9 @@ package br.edu.setrem.financeiro.auth;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
 import at.favre.lib.crypto.bcrypt.LongPasswordStrategies;
+import br.edu.setrem.financeiro.categoria.CategoriaService;
 import br.edu.setrem.financeiro.common.RegraNegocioException;
+import br.edu.setrem.financeiro.conta.ContaService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -27,6 +29,13 @@ public class AuthService {
     @Inject
     AuthConfig config;
 
+    @Inject
+    ContaService contaService;
+
+    @Inject
+    CategoriaService categoriaService;
+
+    /** Cria o usuário já com uma conta e categorias, para lançar a primeira transação sem cadastrar nada. */
     @Transactional
     public Usuario cadastrar(CadastroRequest request) {
         String email = normalizarEmail(request.email());
@@ -39,6 +48,8 @@ public class AuthService {
         usuario.email = email;
         usuario.senhaHash = gerarHash(request.senha());
         usuario.persist();
+        contaService.criarInicial(usuario.id);
+        categoriaService.criarIniciais(usuario.id);
         return usuario;
     }
 
@@ -53,7 +64,8 @@ public class AuthService {
             throw credenciaisInvalidas();
         }
         if (usuario.estaBloqueado()) {
-            throw new AutenticacaoException("Muitas tentativas sem sucesso. Tente novamente em alguns minutos.");
+            throw new AutenticacaoException("Muitas tentativas sem sucesso. A conta fica bloqueada por "
+                    + config.bloqueio().toMinutes() + " minutos.");
         }
         if (!senhaCorreta) {
             usuario.registrarFalha(config.maxTentativas(), config.bloqueio());

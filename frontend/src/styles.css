@@ -1,60 +1,76 @@
 /*
- * Tema do Lastro.
+ * Tema escuro do Lastro.
  * O Angular Material lê as cores, fontes e cantos das variáveis --mat-sys-*.
  * Aqui elas são sobrescritas em CSS puro (sem Sass), junto com os tokens do app (--cor-*).
+ * Violeta é o único acento; verde e vermelho são reservados para dinheiro.
  */
 html {
-  --cor-fundo: #f5f6f8;
-  --cor-superficie: #ffffff;
-  --cor-borda: #e4e7ec;
-  --cor-borda-forte: #d0d5dd;
-  --cor-texto: #101828;
-  --cor-texto-suave: #667085;
-  --cor-tinta: #16181d;
-  --cor-realce: #f0f2f5;
-  --cor-entrada: #067647;
-  --cor-entrada-fundo: #ecfdf3;
-  --cor-saida: #b42318;
-  --cor-saida-fundo: #fef3f2;
-  --cor-neutra-fundo: #f2f4f7;
-  --raio: 12px;
+  color-scheme: dark;
+
+  --cor-fundo: #0a0a0c;
+  --cor-superficie: #141418;
+  --cor-superficie-alta: #1c1c23;
+  --cor-superficie-topo: #272730;
+  --cor-borda: #2a2a34;
+  --cor-borda-forte: #6c6c7e;
+  --cor-texto: #f2f1f7;
+  --cor-texto-suave: #a8a6b8;
+  --cor-acento: #a78bfa;
+  --cor-sobre-acento: #17092f;
+  --cor-acento-fundo: #2a2146;
+  --cor-entrada: #4ade80;
+  --cor-entrada-fundo: #11291c;
+  --cor-saida: #f87171;
+  --cor-saida-fundo: #2e1618;
+  --cor-alerta: #fbbf24;
+  --cor-sobre-alerta: #231800;
+  --cor-alerta-fundo: #2b2210;
+  --raio: 20px;
   --fonte: 'Inter Variable', system-ui, sans-serif;
 
   --mat-sys-background: var(--cor-fundo);
   --mat-sys-surface: var(--cor-superficie);
-  --mat-sys-surface-container: var(--cor-superficie);
   --mat-sys-surface-container-low: var(--cor-superficie);
-  --mat-sys-surface-container-high: var(--cor-superficie);
-  --mat-sys-surface-container-highest: var(--cor-realce);
+  --mat-sys-surface-container: var(--cor-superficie-alta);
+  --mat-sys-surface-container-high: var(--cor-superficie-alta);
+  --mat-sys-surface-container-highest: var(--cor-superficie-topo);
   --mat-sys-on-surface: var(--cor-texto);
   --mat-sys-on-surface-variant: var(--cor-texto-suave);
-  --mat-sys-primary: var(--cor-tinta);
-  --mat-sys-on-primary: #ffffff;
-  --mat-sys-primary-container: var(--cor-realce);
-  --mat-sys-on-primary-container: var(--cor-tinta);
-  --mat-sys-secondary-container: var(--cor-realce);
-  --mat-sys-on-secondary-container: var(--cor-tinta);
+  --mat-sys-primary: var(--cor-acento);
+  --mat-sys-on-primary: var(--cor-sobre-acento);
+  --mat-sys-primary-container: var(--cor-acento-fundo);
+  --mat-sys-on-primary-container: var(--cor-texto);
+  --mat-sys-secondary-container: var(--cor-acento-fundo);
+  --mat-sys-on-secondary-container: var(--cor-texto);
   --mat-sys-outline: var(--cor-borda-forte);
   --mat-sys-outline-variant: var(--cor-borda);
-  --mat-sys-error: var(--cor-saida);
-  --mat-sys-inverse-surface: var(--cor-tinta);
-  --mat-sys-corner-extra-small: 8px;
-  --mat-sys-corner-small: 8px;
-  --mat-sys-corner-medium: 10px;
-  --mat-sys-corner-large: 14px;
-  --mat-sys-corner-extra-large: 16px;
-  --mat-sys-corner-full: 10px;
+  --mat-sys-error: var(--cor-alerta);
+  --mat-sys-on-error: var(--cor-sobre-alerta);
+  --mat-sys-inverse-surface: var(--cor-superficie-topo);
+  --mat-sys-inverse-on-surface: var(--cor-texto);
+  --mat-sys-inverse-primary: var(--cor-acento);
+  --mat-sys-corner-extra-small: 10px;
+  --mat-sys-corner-small: 10px;
+  --mat-sys-corner-medium: 14px;
+  --mat-sys-corner-large: 20px;
+  --mat-sys-corner-extra-large: 24px;
+  --mat-sys-corner-full: 999px;
+
+  --mat-button-toggle-selected-state-background-color: var(--cor-acento-fundo);
+  --mat-button-toggle-selected-state-text-color: var(--cor-texto);
+  /* 4px embaixo: a área de toque de um botão no fim do conteúdo (48px) não gera rolagem. */
+  --mat-dialog-with-actions-content-padding: 20px 24px 4px;
 
   --mat-sys-body-large: 400 1rem / 1.5rem var(--fonte);
   --mat-sys-body-medium: 400 0.875rem / 1.25rem var(--fonte);
   --mat-sys-body-small: 400 0.75rem / 1rem var(--fonte);
-  --mat-sys-label-large: 500 0.875rem / 1.25rem var(--fonte);
+  --mat-sys-label-large: 600 0.875rem / 1.25rem var(--fonte);
   --mat-sys-label-medium: 500 0.75rem / 1rem var(--fonte);
   --mat-sys-label-small: 500 0.6875rem / 1rem var(--fonte);
-  --mat-sys-title-large: 600 1.25rem / 1.75rem var(--fonte);
+  --mat-sys-title-large: 700 1.25rem / 1.75rem var(--fonte);
   --mat-sys-title-medium: 600 1rem / 1.5rem var(--fonte);
   --mat-sys-title-small: 600 0.875rem / 1.25rem var(--fonte);
-  --mat-sys-headline-small: 600 1.25rem / 1.75rem var(--fonte);
+  --mat-sys-headline-small: 700 1.25rem / 1.75rem var(--fonte);
   --mat-sys-body-large-font: var(--fonte);
   --mat-sys-body-medium-font: var(--fonte);
   --mat-sys-body-small-font: var(--fonte);
@@ -94,6 +110,13 @@ p {
   margin: 0;
 }
 
+a:focus-visible,
+button:focus-visible,
+.mat-button-toggle:has(:focus-visible) {
+  outline: 2px solid var(--cor-acento) !important;
+  outline-offset: 2px;
+}
+
 /* ---------- Blocos reutilizados pelas páginas ---------- */
 
 .marca {
@@ -101,9 +124,9 @@ p {
   align-items: center;
   gap: 10px;
   color: var(--cor-texto);
-  font-weight: 650;
+  font-weight: 750;
   font-size: 17px;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   text-decoration: none;
 }
 
@@ -115,7 +138,7 @@ p {
 .pagina {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 32px 32px 64px;
+  padding: 56px 32px 16px;
 }
 
 .pagina-cabecalho {
@@ -123,25 +146,20 @@ p {
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 32px;
   flex-wrap: wrap;
 }
 
 .pagina-cabecalho h1 {
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 34px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 
 .pagina-cabecalho p {
   color: var(--cor-texto-suave);
-  margin-top: 2px;
-}
-
-.acoes {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  margin-top: 6px;
 }
 
 .cartao {
@@ -175,18 +193,53 @@ p {
   color: var(--cor-texto-suave);
 }
 
-.vazio mat-icon {
+.vazio > mat-icon {
   font-size: 32px;
   width: 32px;
   height: 32px;
   margin-bottom: 8px;
 }
 
+.vazio > button {
+  margin-top: 16px;
+}
+
+.carregando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 24px;
+  color: var(--cor-texto-suave);
+}
+
+.carregando::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--cor-borda-forte);
+  border-top-color: var(--cor-acento);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carregando::before {
+    animation: none;
+  }
+}
+
 .linha-lista {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 12px 20px;
+  padding: 16px 20px;
   border-top: 1px solid var(--cor-borda);
 }
 
@@ -202,7 +255,10 @@ p {
 }
 
 .linha-dados strong {
-  font-weight: 550;
+  font-weight: 600;
+}
+
+.linha-dados > * {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -215,7 +271,7 @@ p {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--cor-neutra-fundo);
+  background: var(--cor-superficie-topo);
   color: var(--cor-texto-suave);
 }
 
@@ -236,14 +292,20 @@ p {
 }
 
 .botao-perigo {
-  --mat-button-filled-container-color: var(--cor-saida);
+  --mat-button-filled-container-color: var(--cor-alerta);
+  --mat-button-filled-label-text-color: var(--cor-sobre-alerta);
 }
 
-.formulario {
+/* "form" e "mat-dialog-content" no seletor vencem o display: block do diálogo do Material. */
+form.formulario,
+mat-dialog-content.formulario {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-width: min(420px, 80vw);
+  gap: 16px;
+}
+
+.formulario > * {
+  flex-shrink: 0;
 }
 
 .formulario mat-form-field {
@@ -260,12 +322,44 @@ p {
 }
 
 .erro-formulario {
-  background: var(--cor-saida-fundo);
-  color: var(--cor-saida);
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--cor-alerta-fundo);
+  border: 1px solid var(--cor-alerta);
+  color: var(--cor-alerta);
+  border-radius: 12px;
+  padding: 12px;
   font-size: 13px;
+}
+
+/* O aviso fica antes do <form> no login e no cadastro: precisa de espaço próprio. */
+app-aviso-erro {
+  display: block;
+  margin-bottom: 4px;
+}
+
+app-aviso-erro:empty {
+  display: none;
+}
+
+.erro-formulario mat-icon {
+  flex-shrink: 0;
+}
+
+.erro-campo {
+  color: var(--cor-alerta);
+  font-size: 12px;
+}
+
+/* Texto lido por leitores de tela, sem aparecer na página. */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ---------- Ajustes finos do Material ---------- */
@@ -274,28 +368,66 @@ p {
   border: 1px solid var(--cor-borda);
 }
 
+/*
+ * Título e botões do diálogo ficam fixos e só o conteúdo rola, e apenas quando o diálogo
+ * não cabe na janela (o Material limitaria o conteúdo a 65% da altura mesmo com espaço sobrando).
+ */
+.mat-mdc-dialog-surface form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.mat-mdc-dialog-surface .mat-mdc-dialog-content {
+  max-height: none;
+  min-height: 0;
+}
+
+/* A lista suspensa usa o espaço livre da janela em vez de parar em 275px. */
+.cdk-overlay-pane div.mat-mdc-select-panel {
+  max-height: none;
+}
+
 .mat-mdc-dialog-container {
   --mat-dialog-subhead-font: var(--fonte);
-  --mat-dialog-subhead-weight: 600;
-  --mat-dialog-subhead-size: 18px;
-  --mat-dialog-subhead-tracking: -0.01em;
+  --mat-dialog-subhead-weight: 750;
+  --mat-dialog-subhead-size: 22px;
+  --mat-dialog-subhead-tracking: -0.02em;
 }
 
 .mat-mdc-snack-bar-container {
-  --mat-snack-bar-container-shape: 10px;
+  --mat-snack-bar-container-shape: 14px;
 }
 
 .mat-mdc-form-field-subscript-wrapper {
   font-size: 12px;
 }
 
-@media (max-width: 720px) {
+/* Chip com nome longo quebra a linha; a altura de uma linha continua 44px. */
+.chips .mat-button-toggle .mat-button-toggle-label-content {
+  padding-block: 12px;
+  line-height: 20px;
+}
+
+/* Mesmo ponto em que o menu vira barra inferior: sobra espaço para ela e o botão flutuante. */
+@media (max-width: 900px) {
   .pagina {
-    padding: 20px 16px 96px;
+    padding: 28px 16px 160px;
+  }
+}
+
+@media (max-width: 720px) {
+  .pagina-cabecalho h1 {
+    font-size: 28px;
   }
 
   .formulario-linha {
     flex-direction: column;
-    gap: 4px;
+    gap: 16px;
+  }
+
+  .linha-lista {
+    gap: 10px;
+    padding: 12px;
   }
 }

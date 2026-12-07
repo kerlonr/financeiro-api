@@ -1,11 +1,15 @@
 package br.edu.setrem.financeiro.auth;
 
+import br.edu.setrem.financeiro.common.ErroResponse;
 import br.edu.setrem.financeiro.common.UsuarioLogado;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.NewCookie;
 import jakarta.ws.rs.core.Response.Status;
 import org.jboss.resteasy.reactive.RestCookie;
@@ -41,14 +45,16 @@ public class AuthResource {
 
     @POST
     @Path("cadastro")
-    public RestResponse<UsuarioResponse> cadastrar(@Valid CadastroRequest request) {
+    @Consumes(MediaType.APPLICATION_JSON)
+    public RestResponse<UsuarioResponse> cadastrar(@Valid @NotNull(message = ErroResponse.CORPO_OBRIGATORIO) CadastroRequest request) {
         Usuario usuario = authService.cadastrar(request);
         return comTokens(ResponseBuilder.create(Status.CREATED, UsuarioResponse.de(usuario)), sessaoService.iniciar(usuario));
     }
 
     @POST
     @Path("login")
-    public RestResponse<UsuarioResponse> entrar(@Valid LoginRequest request) {
+    @Consumes(MediaType.APPLICATION_JSON)
+    public RestResponse<UsuarioResponse> entrar(@Valid @NotNull(message = ErroResponse.CORPO_OBRIGATORIO) LoginRequest request) {
         Usuario usuario = authService.autenticar(request);
         return comTokens(ResponseBuilder.ok(UsuarioResponse.de(usuario)), sessaoService.iniciar(usuario));
     }

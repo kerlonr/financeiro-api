@@ -17,3 +17,10 @@
 .valor.transferencia {
   color: var(--cor-texto-suave);
 }
+
+@media (max-width: 720px) {
+  :host {
+    gap: 10px;
+    padding: 12px;
+  }
+}

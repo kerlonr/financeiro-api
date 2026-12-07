@@ -23,8 +23,12 @@ export class Contas {
     defaultValue: [],
   });
 
+  constructor() {
+    this.dialogos.aoAlterar(() => this.contas.reload());
+  }
+
   abrirFormulario(conta: Conta | null = null): void {
-    this.dialogos.abrirFormulario(ContaForm, conta).subscribe(() => this.contas.reload());
+    this.dialogos.abrirFormulario(ContaForm, conta).subscribe();
   }
 
   excluir(conta: Conta): void {
@@ -37,6 +41,6 @@ export class Contas {
         },
         () => this.contaService.excluir(conta.id),
       )
-      .subscribe(() => this.contas.reload());
+      .subscribe();
   }
 }
