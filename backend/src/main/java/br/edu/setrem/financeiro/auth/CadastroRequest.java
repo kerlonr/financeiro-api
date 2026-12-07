@@ -16,6 +16,7 @@ public record CadastroRequest(
 
         @NotBlank(message = "Informe uma senha.")
         @Size(min = 8, max = 72, message = "A senha deve ter entre 8 e 72 caracteres.")
+        @SenhaNoLimite
         String senha
 ) {
 }

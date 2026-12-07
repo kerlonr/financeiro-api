@@ -3,7 +3,6 @@ package br.edu.setrem.financeiro.categoria;
 import br.edu.setrem.financeiro.common.RegraNegocioException;
 import br.edu.setrem.financeiro.common.UsuarioLogado;
 import br.edu.setrem.financeiro.transacao.Transacao;
-import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -14,11 +13,14 @@ import java.util.List;
 @ApplicationScoped
 public class CategoriaService {
 
+    private static final List<String> NOMES_INICIAIS = List.of(
+            "Salário", "Alimentação", "Mercado", "Transporte", "Moradia", "Saúde", "Lazer", "Outros");
+
     @Inject
     UsuarioLogado usuarioLogado;
 
     public List<CategoriaResponse> listar() {
-        return Categoria.<Categoria>find("usuarioId", Sort.by("nome"), usuarioLogado.id())
+        return Categoria.<Categoria>find("usuarioId = ?1 order by lower(nome)", usuarioLogado.id())
                 .stream()
                 .map(CategoriaResponse::de)
                 .toList();
@@ -37,6 +39,17 @@ public class CategoriaService {
         categoria.usuarioId = usuarioLogado.id();
         preencher(categoria, request);
         categoria.persist();
+    }
+
+    /** Categorias que todo usuário novo recebe. Recebe o id porque no cadastro ainda não há usuário logado. */
+    @Transactional
+    public void criarIniciais(Long usuarioId) {
+        for (String nome : NOMES_INICIAIS) {
+            Categoria categoria = new Categoria();
+            categoria.usuarioId = usuarioId;
+            categoria.nome = nome;
+            categoria.persist();
+        }
     }
 
     @Transactional

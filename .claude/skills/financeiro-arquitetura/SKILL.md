@@ -5,12 +5,11 @@ description: Arquitetura e convenções de código do Lastro (backend Quarkus em
 
 # Arquitetura do Lastro
 
-Monorepo: `backend/` (Quarkus) e `frontend/` (Angular). Em produção o nginx serve o Angular e repassa
-`/api` ao Quarkus — **mesma origem**, por isso os cookies `SameSite=Strict` funcionam sem CORS.
+Monorepo: `backend/` (Quarkus) e `frontend/` (Angular). Em produção o próprio Quarkus entrega o Angular e a API
+(`/api`): **mesma origem**, por isso os cookies `SameSite=Strict` funcionam sem CORS.
 
 ```
-navegador ──► nginx (web) ──► /api ──► Quarkus (api) ──► PostgreSQL (db)
-                 └─ arquivos do Angular
+navegador ──► Cloudflare ──► Quarkus (app: telas + /api) ──► PostgreSQL (db)
 ```
 
 ## Backend — organização por funcionalidade

@@ -1,28 +1,28 @@
-.moldura {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+:host {
+  /* flow-root segura a margem do menu aqui dentro; sem ele a página ganhava 16px de rolagem. */
+  display: flow-root;
   min-height: 100vh;
 }
 
 .menu {
   position: sticky;
-  top: 0;
+  top: 16px;
+  z-index: 10;
   display: flex;
-  flex-direction: column;
-  height: 100vh;
-  padding: 20px 12px;
-  background: var(--cor-superficie);
-  border-right: 1px solid var(--cor-borda);
-}
-
-.marca {
-  padding: 4px 12px 24px;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  margin: 16px auto 0;
+  padding: 8px 8px 8px 20px;
+  background: var(--cor-superficie-alta);
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
 }
 
 ul {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -31,109 +31,80 @@ ul {
 ul a {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 9px 12px;
-  border-radius: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
   color: var(--cor-texto-suave);
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
 }
 
 ul a:hover {
-  background: var(--cor-fundo);
   color: var(--cor-texto);
 }
 
 ul a.ativo {
-  background: var(--cor-realce);
+  background: var(--cor-superficie-topo);
   color: var(--cor-texto);
 }
 
 ul mat-icon {
-  font-size: 20px;
-  width: 20px;
-  height: 20px;
-}
-
-.usuario {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: auto;
-  padding: 12px 4px 0 12px;
-  border-top: 1px solid var(--cor-borda);
+  display: none;
 }
 
 .avatar {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: var(--cor-realce);
-  font-weight: 600;
+  background: var(--cor-acento-fundo);
+  font-weight: 700;
   text-transform: uppercase;
 }
 
-.usuario-dados {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-}
-
-.usuario-dados strong,
-.usuario-dados span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.usuario-dados span {
-  color: var(--cor-texto-suave);
-  font-size: 12px;
-}
-
-@media (max-width: 720px) {
-  .moldura {
-    display: block;
-  }
-
+@media (max-width: 900px) {
   .menu {
     position: fixed;
     inset: auto 0 0 0;
-    z-index: 10;
-    height: auto;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    border-right: 0;
-    flex-direction: row;
-    align-items: center;
-    border-top: 1px solid var(--cor-borda);
+    gap: 0;
+    width: auto;
+    margin: 0;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 0;
   }
 
   .marca,
-  .avatar,
-  .usuario-dados {
+  .avatar {
     display: none;
-  }
-
-  .usuario {
-    margin: 0;
-    padding: 0;
-    border: 0;
   }
 
   ul {
     flex: 1;
-    flex-direction: row;
     justify-content: space-around;
+    gap: 0;
   }
 
   ul a {
     flex-direction: column;
     gap: 2px;
-    padding: 6px 10px;
+    padding: 6px;
+    border-radius: 12px;
     font-size: 11px;
+  }
+
+  ul mat-icon {
+    display: block;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .nova {
+    position: fixed;
+    right: 16px;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    box-shadow: 0 8px 24px rgb(0 0 0 / 55%);
   }
 }

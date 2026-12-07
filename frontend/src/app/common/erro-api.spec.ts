@@ -1,9 +1,19 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { mensagemDeErro } from './erro-api';
+import { errosPorCampo, mensagemDeErro } from './erro-api';
 
 function erroHttp(status: number, corpo: unknown = null): HttpErrorResponse {
   return new HttpErrorResponse({ status, error: corpo });
 }
+
+describe('errosPorCampo', () => {
+  it('devolve os campos da API e nada para os outros erros', () => {
+    expect(errosPorCampo(erroHttp(400, { campos: { data: 'Fora do intervalo.' } }))).toEqual({
+      data: 'Fora do intervalo.',
+    });
+    expect(errosPorCampo(erroHttp(500))).toEqual({});
+    expect(errosPorCampo(new Error('x'))).toEqual({});
+  });
+});
 
 describe('mensagemDeErro', () => {
   it('usa a mensagem enviada pela API', () => {

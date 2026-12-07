@@ -1,5 +1,5 @@
-# Sobe a aplicação completa: banco + API + frontend (nginx).
-# Só o nginx fica acessível, e apenas em 127.0.0.1. Banco e API ficam na rede interna.
+# Sobe a aplicação completa: banco + aplicação (API e telas no mesmo Quarkus).
+# A aplicação fica acessível apenas em 127.0.0.1; o banco, só na rede interna.
 services:
   db:
     image: postgres:16-alpine
@@ -18,8 +18,8 @@ services:
     security_opt:
       - no-new-privileges:true
 
-  api:
-    build: ./backend
+  app:
+    build: .
     restart: unless-stopped
     depends_on:
       db:
@@ -31,24 +31,11 @@ services:
       JWT_PRIVATE_KEY_PATH: /run/secrets/jwt_privada
       JWT_PUBLIC_KEY_PATH: /run/secrets/jwt_publica
       TZ: America/Sao_Paulo
+    ports:
+      - "127.0.0.1:${PORTA:-8090}:8080"
     secrets:
       - jwt_privada
       - jwt_publica
-    read_only: true
-    tmpfs:
-      - /tmp
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-
-  web:
-    build: ./frontend
-    restart: unless-stopped
-    depends_on:
-      - api
-    ports:
-      - "127.0.0.1:${PORTA:-8090}:8080"
     read_only: true
     tmpfs:
       - /tmp

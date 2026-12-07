@@ -9,6 +9,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @ApplicationScoped
@@ -23,7 +24,7 @@ public class ContaService {
             from Conta c left join Transacao t on t.conta = c
             where c.usuarioId = :usuarioId
             group by c.id, c.nome, c.saldoInicial
-            order by c.nome
+            order by lower(c.nome)
             """;
 
     @Inject
@@ -49,6 +50,16 @@ public class ContaService {
         Conta conta = new Conta();
         conta.usuarioId = usuarioLogado.id();
         preencher(conta, request);
+        conta.persist();
+    }
+
+    /** Conta que todo usuário novo recebe. Recebe o id porque no cadastro ainda não há usuário logado. */
+    @Transactional
+    public void criarInicial(Long usuarioId) {
+        Conta conta = new Conta();
+        conta.usuarioId = usuarioId;
+        conta.nome = "Carteira";
+        conta.saldoInicial = BigDecimal.ZERO;
         conta.persist();
     }
 

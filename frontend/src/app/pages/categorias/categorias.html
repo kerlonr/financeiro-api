@@ -33,10 +33,13 @@
           </mat-menu>
         </div>
       } @empty {
-        @if (!categorias.isLoading()) {
+        @if (categorias.isLoading()) {
+          <div class="carregando" role="status">Carregando categorias…</div>
+        } @else {
           <div class="vazio">
             <mat-icon>sell</mat-icon>
             <p>Nenhuma categoria cadastrada. Exemplos: Mercado, Salário, Transporte.</p>
+            <button mat-flat-button (click)="abrirFormulario()">Nova categoria</button>
           </div>
         }
       }

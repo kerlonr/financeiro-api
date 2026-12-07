@@ -9,6 +9,8 @@ import java.util.Map;
 
 import static br.edu.setrem.financeiro.Api.como;
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.not;
@@ -68,7 +70,7 @@ class AuthTest {
         }
 
         login(email, Api.SENHA).then().statusCode(401)
-                .body("mensagem", containsString("Muitas tentativas"));
+                .body("mensagem", equalTo("Muitas tentativas sem sucesso. A conta fica bloqueada por 15 minutos."));
     }
 
     @Test
@@ -105,6 +107,33 @@ class AuthTest {
                 .body("campos.nome", equalTo("Informe seu nome."))
                 .body("campos.email", equalTo("E-mail inválido."))
                 .body("campos.senha", equalTo("A senha deve ter entre 8 e 72 caracteres."));
+    }
+
+    @Test
+    void cadastroCriaCarteiraECategoriasIniciais() {
+        Map<String, String> usuario = Api.novoUsuario();
+
+        como(usuario).get("/api/contas").then()
+                .body("nome", contains("Carteira"))
+                .body("[0].saldoInicial", equalTo(0.0f));
+        como(usuario).get("/api/categorias").then()
+                .body("nome", containsInAnyOrder("Salário", "Alimentação", "Mercado", "Transporte",
+                        "Moradia", "Saúde", "Lazer", "Outros"));
+        como(usuario).body(Map.of("nome", "mercado")).post("/api/categorias").then().statusCode(422);
+    }
+
+    @Test
+    void senhaAcimaDe72BytesERecusada() {
+        // "é" ocupa 2 bytes: 36 letras cabem, 37 passam do limite mesmo com menos de 72 caracteres.
+        cadastrarCom("é".repeat(36)).then().statusCode(201);
+        cadastrarCom("é".repeat(37)).then().statusCode(400)
+                .body("campos.senha", containsString("72 bytes"));
+    }
+
+    private static Response cadastrarCom(String senha) {
+        return given().contentType(ContentType.JSON)
+                .body(Map.of("nome", "Teste", "email", Api.emailUnico(), "senha", senha))
+                .post("/api/auth/cadastro");
     }
 
     private static void cadastrar(String email) {

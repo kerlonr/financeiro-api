@@ -1,0 +1,20 @@
+<span class="rotulo">{{ rotulo() }}</span>
+
+@if (carregando()) {
+  <span class="rotulo" role="status">Carregando…</span>
+}
+
+<mat-button-toggle-group class="chips" [formControl]="campo()" [attr.aria-label]="rotulo()">
+  @for (opcao of opcoes(); track opcao.id) {
+    <mat-button-toggle [value]="opcao.id">{{ opcao.nome }}</mat-button-toggle>
+  }
+</mat-button-toggle-group>
+
+<button mat-button type="button" [attr.aria-label]="'Nova ' + rotulo()" (click)="nova.emit()">
+  <mat-icon>add</mat-icon>
+  Nova
+</button>
+
+@if (erro()) {
+  <p class="erro-campo" role="alert">{{ erro() }}</p>
+}

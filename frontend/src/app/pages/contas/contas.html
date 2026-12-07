@@ -37,10 +37,13 @@
           </mat-menu>
         </div>
       } @empty {
-        @if (!contas.isLoading()) {
+        @if (contas.isLoading()) {
+          <div class="carregando" role="status">Carregando contas…</div>
+        } @else {
           <div class="vazio">
             <mat-icon>account_balance</mat-icon>
             <p>Nenhuma conta cadastrada. Comece pela sua conta corrente ou carteira.</p>
+            <button mat-flat-button (click)="abrirFormulario()">Nova conta</button>
           </div>
         }
       }

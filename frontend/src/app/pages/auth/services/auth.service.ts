@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { catchError, finalize, Observable, of, shareReplay, tap } from 'rxjs';
 import { CadastroRequest, LoginRequest, Usuario } from '../model/usuario.model';
@@ -12,6 +13,7 @@ import { CadastroRequest, LoginRequest, Usuario } from '../model/usuario.model';
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
   private renovacaoEmAndamento: Observable<void> | null = null;
 
   readonly usuario = signal<Usuario | null>(null);
@@ -56,11 +58,12 @@ export class AuthService {
     return this.renovacaoEmAndamento;
   }
 
-  /** Sessão acabou: limpa o estado e, se havia alguém logado, volta para o login. */
+  /** Sessão acabou: limpa o estado e, se havia alguém logado, fecha os diálogos e volta ao login. */
   encerrarLocalmente(): void {
     const estavaLogado = this.usuario() !== null;
     this.usuario.set(null);
     if (estavaLogado) {
+      this.dialog.closeAll();
       this.router.navigate(['/login']);
     }
   }

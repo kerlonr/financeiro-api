@@ -1,12 +1,12 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
-import { deDataIso, paraDataIso } from '../../common/datas';
+import { DATA_MAXIMA, DATA_MINIMA, deDataIso, paraDataIso } from '../../common/datas';
 import { DialogosService } from '../../common/dialogos.service';
 import { CategoriaService } from '../categorias/services/categoria.service';
 import { ContaService } from '../contas/services/conta.service';
@@ -38,15 +38,27 @@ interface DiaDeTransacoes {
 })
 export class Transacoes {
   private readonly transacaoService = inject(TransacaoService);
+  private readonly contaService = inject(ContaService);
+  private readonly categoriaService = inject(CategoriaService);
   private readonly dialogos = inject(DialogosService);
 
-  protected readonly contas = toSignal(inject(ContaService).listar(), { initialValue: [] });
-  protected readonly categorias = toSignal(inject(CategoriaService).listar(), { initialValue: [] });
+  protected readonly contas = rxResource({
+    stream: () => this.contaService.listar(),
+    defaultValue: [],
+  });
+  protected readonly categorias = rxResource({
+    stream: () => this.categoriaService.listar(),
+    defaultValue: [],
+  });
 
   /** Filtros: primeiro dia do mês exibido, conta e categoria (null = todas). */
   protected readonly mes = signal(primeiroDiaDoMes(new Date()));
   protected readonly contaId = signal<number | null>(null);
   protected readonly categoriaId = signal<number | null>(null);
+
+  // A API só aceita datas dentro deste intervalo.
+  protected readonly noPrimeiroMes = computed(() => this.mes() <= DATA_MINIMA);
+  protected readonly noUltimoMes = computed(() => this.mes() >= primeiroDiaDoMes(DATA_MAXIMA));
 
   /** Recarrega sozinho sempre que algum filtro muda. */
   protected readonly transacoes = rxResource({
@@ -70,23 +82,37 @@ export class Transacoes {
   protected readonly entradas = computed(() => this.somar('ENTRADA'));
   protected readonly saidas = computed(() => this.somar('SAIDA'));
 
+  constructor() {
+    this.dialogos.aoAlterar(() => {
+      this.transacoes.reload();
+      this.contas.reload();
+      this.categorias.reload();
+    });
+  }
+
   mudarMes(deslocamento: number): void {
     const atual = this.mes();
     this.mes.set(new Date(atual.getFullYear(), atual.getMonth() + deslocamento, 1));
   }
 
   novaTransacao(): void {
-    this.dialogos.abrirFormulario(TransacaoForm).subscribe(() => this.transacoes.reload());
+    this.dialogos.abrirFormulario(TransacaoForm).subscribe();
   }
 
   transferir(): void {
-    this.dialogos.abrirFormulario(TransferenciaForm).subscribe(() => this.transacoes.reload());
+    this.dialogos.abrirFormulario(TransferenciaForm).subscribe();
   }
 
   editar(transacao: Transacao): void {
-    this.dialogos
-      .abrirFormulario(TransacaoForm, transacao)
-      .subscribe(() => this.transacoes.reload());
+    this.dialogos.abrirFormulario(TransacaoForm, transacao).subscribe();
+  }
+
+  /** Clique ou Enter na linha; o botão de três pontos dentro dela tem as próprias ações. */
+  editarPelaLinha(transacao: Transacao, evento: Event): void {
+    const noBotao = (evento.target as Element).closest('button');
+    if (!transacao.transferenciaId && !noBotao) {
+      this.editar(transacao);
+    }
   }
 
   excluir(transacao: Transacao): void {
@@ -98,7 +124,7 @@ export class Transacoes {
       .confirmarExclusao({ titulo: 'Excluir transação?', mensagem, acao: 'Excluir' }, () =>
         this.transacaoService.excluir(transacao.id),
       )
-      .subscribe(() => this.transacoes.reload());
+      .subscribe();
   }
 
   private somar(tipo: TipoTransacao): number {

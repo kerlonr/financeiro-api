@@ -5,21 +5,21 @@
 .destaques {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
-  gap: 12px;
+  gap: 16px;
 }
 
 .destaques .cartao {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 20px 24px;
+  gap: 6px;
+  padding: 28px;
 }
 
 .saldo-geral strong {
-  font-size: 34px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  font-size: 44px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 .mes {
@@ -27,47 +27,89 @@
 }
 
 .mes strong {
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 22px;
+  font-weight: 700;
 }
 
 .secao-titulo {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 32px 0 10px;
+  margin: 48px 0 14px;
 }
 
 .secao-titulo h2 {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .contas {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px;
+  gap: 16px;
 }
 
 .conta {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 16px 18px;
+  padding: 20px;
 }
 
 .conta .icone-linha {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .conta strong {
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* Notebook com tela baixa: menos respiro, para o início sem lançamentos caber sem rolagem. */
+@media (min-width: 901px) and (max-height: 820px) {
+  .pagina {
+    padding-top: 24px;
+  }
+
+  .pagina-cabecalho {
+    margin-bottom: 20px;
+  }
+
+  .destaques .cartao {
+    padding: 18px 24px;
+  }
+
+  .secao-titulo {
+    margin: 24px 0 8px;
+  }
+
+  .conta {
+    padding: 14px 20px;
+  }
+
+  .conta .icone-linha {
+    margin-bottom: 4px;
+  }
+
+  .vazio {
+    padding: 20px 24px;
+  }
 }
 
 @media (max-width: 720px) {
   .destaques {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* Saldos de milhões não cabem em meia tela: quebram em vez de alargar a página. */
+  .destaques .valor {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .destaques .cartao {
+    padding: 20px 16px;
   }
 
   .saldo-geral {
@@ -75,6 +117,10 @@
   }
 
   .saldo-geral strong {
-    font-size: 28px;
+    font-size: 34px;
+  }
+
+  .mes strong {
+    font-size: 17px;
   }
 }

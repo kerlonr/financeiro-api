@@ -2,9 +2,7 @@
 
 <form [formGroup]="form" (ngSubmit)="salvar()">
   <mat-dialog-content class="formulario">
-    @if (envio.erro()) {
-      <div class="erro-formulario" role="alert">{{ envio.erro() }}</div>
-    }
+    <app-aviso-erro [mensagem]="envio.erro()" />
 
     <mat-form-field>
       <mat-label>Nome</mat-label>
@@ -15,7 +13,7 @@
         placeholder="Ex.: Mercado"
         cdkFocusInitial
       />
-      <mat-error>Informe o nome da categoria.</mat-error>
+      <mat-error>{{ envio.erroDo(form.controls.nome, 'Informe o nome da categoria.') }}</mat-error>
     </mat-form-field>
   </mat-dialog-content>
 

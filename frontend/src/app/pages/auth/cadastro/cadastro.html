@@ -4,17 +4,17 @@
 
     <div class="auth-conteudo">
       <h1>Criar conta</h1>
-      <p class="auth-subtitulo">Leva menos de um minuto.</p>
+      <p class="auth-subtitulo">
+        Você começa com a conta Carteira e categorias prontas para lançar.
+      </p>
 
-      @if (envio.erro()) {
-        <div class="erro-formulario" role="alert">{{ envio.erro() }}</div>
-      }
+      <app-aviso-erro [mensagem]="envio.erro()" />
 
       <form class="formulario" [formGroup]="form" (ngSubmit)="cadastrar()">
         <mat-form-field>
           <mat-label>Nome</mat-label>
           <input matInput formControlName="nome" autocomplete="name" maxlength="80" />
-          <mat-error>Informe seu nome.</mat-error>
+          <mat-error>{{ envio.erroDo(form.controls.nome, 'Informe seu nome.') }}</mat-error>
         </mat-form-field>
 
         <mat-form-field>
@@ -26,11 +26,12 @@
             autocomplete="email"
             maxlength="160"
           />
-          @if (form.controls.email.hasError('email')) {
-            <mat-error>E-mail inválido.</mat-error>
-          } @else {
-            <mat-error>Informe seu e-mail.</mat-error>
-          }
+          <mat-error>{{
+            envio.erroDo(
+              form.controls.email,
+              form.controls.email.hasError('required') ? 'Informe seu e-mail.' : 'E-mail inválido.'
+            )
+          }}</mat-error>
         </mat-form-field>
 
         <mat-form-field>
@@ -40,11 +41,24 @@
             type="password"
             formControlName="senha"
             autocomplete="new-password"
-            maxlength="72"
+            aria-describedby="requisitos-senha"
           />
-          <mat-hint>Mínimo de 8 caracteres.</mat-hint>
-          <mat-error>A senha deve ter entre 8 e 72 caracteres.</mat-error>
+          <mat-error>{{
+            envio.erroDo(form.controls.senha, 'A senha ainda não atende aos requisitos.')
+          }}</mat-error>
         </mat-form-field>
+
+        <ul id="requisitos-senha" class="requisitos">
+          @for (requisito of requisitos(); track requisito.texto) {
+            <li [class.atendido]="requisito.atendido">
+              <mat-icon aria-hidden="true">{{
+                requisito.atendido ? 'check_circle' : 'radio_button_unchecked'
+              }}</mat-icon>
+              <span>{{ requisito.texto }}</span>
+              <span class="so-leitor">{{ requisito.atendido ? '(atendido)' : '(pendente)' }}</span>
+            </li>
+          }
+        </ul>
 
         <button mat-flat-button class="botao-largo" type="submit" [disabled]="envio.enviando()">
           {{ envio.enviando() ? 'Criando…' : 'Criar conta' }}

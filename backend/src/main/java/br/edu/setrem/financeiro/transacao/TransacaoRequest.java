@@ -1,8 +1,8 @@
 package br.edu.setrem.financeiro.transacao;
 
+import br.edu.setrem.financeiro.common.DataNoIntervalo;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -24,11 +24,12 @@ public record TransacaoRequest(
         @Digits(integer = 12, fraction = 2, message = "Valor inválido.")
         BigDecimal valor,
 
-        @NotBlank(message = "Informe uma descrição.")
+        /** Opcional. Em branco, vira o nome da categoria. */
         @Size(max = 120, message = "Use no máximo 120 caracteres.")
         String descricao,
 
         @NotNull(message = "Informe a data.")
+        @DataNoIntervalo
         LocalDate data
 ) {
 }

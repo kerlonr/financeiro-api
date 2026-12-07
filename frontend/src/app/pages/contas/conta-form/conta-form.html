@@ -2,9 +2,7 @@
 
 <form [formGroup]="form" (ngSubmit)="salvar()">
   <mat-dialog-content class="formulario">
-    @if (envio.erro()) {
-      <div class="erro-formulario" role="alert">{{ envio.erro() }}</div>
-    }
+    <app-aviso-erro [mensagem]="envio.erro()" />
 
     <mat-form-field>
       <mat-label>Nome</mat-label>
@@ -15,14 +13,17 @@
         placeholder="Ex.: Conta corrente"
         cdkFocusInitial
       />
-      <mat-error>Informe o nome da conta.</mat-error>
+      <mat-error>{{ envio.erroDo(form.controls.nome, 'Informe o nome da conta.') }}</mat-error>
     </mat-form-field>
 
-    <mat-form-field>
-      <mat-label>Saldo inicial (R$)</mat-label>
-      <input matInput type="number" step="0.01" formControlName="saldoInicial" />
+    <mat-form-field floatLabel="always">
+      <mat-label>Saldo inicial</mat-label>
+      <span matTextPrefix>R$&nbsp;</span>
+      <input matInput formControlName="saldoInicial" autocomplete="off" />
       <mat-hint>Quanto havia na conta antes do primeiro lançamento.</mat-hint>
-      <mat-error>Informe o saldo inicial.</mat-error>
+      <mat-error>{{
+        envio.erroDo(form.controls.saldoInicial, 'Informe um valor com até duas casas. Ex.: 12,50')
+      }}</mat-error>
     </mat-form-field>
   </mat-dialog-content>
 
