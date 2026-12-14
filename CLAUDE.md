@@ -6,6 +6,7 @@ Leia a skill certa antes de agir:
 
 | Skill | Quando |
 |---|---|
+| `lastro-especialista` | **Comece aqui**: tudo sobre o projeto num só lugar (estado atual, escolhas, mapa do código, perguntas) |
 | `financeiro-visao-geral` | Entender o sistema, regras de negócio e telas |
 | `financeiro-arquitetura` | Antes de criar ou alterar código |
 | `financeiro-seguranca` | Ao mexer em auth, endpoints, consultas, deploy; para auditar |
