@@ -31,7 +31,7 @@ npx prettier --check "src/**/*.{ts,html}"
 Sem Docker para os testes, passe um banco vazio:
 `./mvnw test -Dquarkus.datasource.jdbc.url=jdbc:postgresql://localhost:5432/financeiro_test -Dquarkus.datasource.username=... -Dquarkus.datasource.password=...`
 
-## Produção (servidor `server-1`, pasta `~/projects/financeiro-api`)
+## Produção (servidor `server-1`, pasta `~/apps/projetos/financeiro-api`)
 
 Publicado em `poo.kerlonr.com.br` pelo túnel Cloudflare, que aponta para `127.0.0.1:8090`.
 
@@ -41,12 +41,12 @@ Primeira vez:
 git pull
 cp .env.example .env && nano .env       # senha forte do banco
 sudo sh scripts/gerar-chaves.sh
-sudo docker compose up -d --build
+docker compose up -d --build
 ```
 
-Atualizações: `git pull && sudo docker compose up -d --build`.
+Atualizações: `git pull && docker compose up -d --build`.
 O Flyway aplica migrações novas na subida da API.
 
-Conferir: `sudo docker compose ps`, `sudo docker compose logs -f api`.
+Conferir: `docker compose ps`, `docker compose logs -f app`.
 
 Atenção: `docker compose down -v` apaga o volume do banco (todos os dados).
